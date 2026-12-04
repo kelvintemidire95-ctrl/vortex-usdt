@@ -8,7 +8,7 @@ TOKEN = os.environ["BOT_TOKEN"]
 ADMINS = [int(x) for x in os.environ.get("ADMIN_IDS", "").split(",") if x.strip()]
 URL = os.environ.get("WEBAPP_URL", "")
 bot = telebot.TeleBot(TOKEN, parse_mode="HTML")
-app = Flask(__name__, static_folder="public", static_url_path="")
+app = Flask(__name__, static_folder=None)
 db = sqlite3.connect(os.environ.get("DB_PATH", "vortex.db"), check_same_thread=False)
 L = threading.Lock()
 db.executescript("""
@@ -83,7 +83,13 @@ def banned(uid):
 
 # ---------- API ----------
 @app.route("/")
-def index(): return send_from_directory("public", "index.html")
+def index(): return send_from_directory(".", "index.html")
+
+
+@app.route("/<f>")
+def assets(f):
+    if f in ("style.css", "app.js"): return send_from_directory(".", f)
+    return "Not found", 404
 
 
 @app.route("/api/config")
