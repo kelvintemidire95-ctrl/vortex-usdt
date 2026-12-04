@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Vortex USDT</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#22d3c5"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#07102c" stroke="url(#vg)" stroke-width="3"/>
+<path d="M50 13a37 37 0 1 1-37 37" fill="none" stroke="url(#vg)" stroke-width="5" stroke-linecap="round"/>
+<path d="M50 25a25 25 0 1 1-25 25" fill="none" stroke="#22d3c5" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+<path d="M50 37a13 13 0 1 1-13 13" fill="none" stroke="#2f8cff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="5" fill="#d4a63a"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .6 3.2 2.3 3.5 5.2"/></symbol>
+<symbol id="i-wal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></symbol>
+<symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.500L11 20l3-4.500 5 3.500z"/><path d="M9 13.500L21 4"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.200 11l7.600-4M8.200 13l7.600 4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+<div class="toast" id="toast"></div>
+<div class="w">
+<section class="pg on" id="p-home">
+ <div class="row sp" style="margin-bottom:14px"><div class="row"><svg width="40" height="40"><use href="#logo"/></svg><div><b style="font-size:19px">Vortex USDT</b><div class="mu">Tasks &amp; referrals, paid in USDT</div></div></div>
+ <button class="btn s o" onclick="openSheet('lb')" aria-label="Leaderboard"><svg class="ico"><use href="#i-cup"/></svg></button></div>
+ <div class="card"><div class="row sp"><div class="mu">Vortex · USDT Vault</div><div class="cur" id="cur"></div></div>
+  <div class="num big" id="bal" style="margin:8px 0 2px">0.00</div><div class="mu num" id="life"></div>
+  <div style="height:1px;background:var(--ln);margin:14px 0"></div>
+  <div id="chk"></div>
+  <div class="grid" style="margin-top:14px"><button class="btn" onclick="go('wallet')">Withdraw USDT</button><button class="btn gd" onclick="go('tasks')">Tasks</button></div></div>
+ <div class="mu" style="margin:4px 4px 8px">Earning overview</div>
+ <div class="grid" style="margin-bottom:12px"><div class="st"><b class="num" id="s-e">$0.00</b><span class="mu">Total earned</span></div><div class="st"><b class="num" id="s-t">0</b><span class="mu">Tasks done</span></div><div class="st"><b class="num" id="s-f">0</b><span class="mu">Friends</span></div><div class="st"><b class="num" id="s-d">0d</b><span class="mu">Streak</span></div></div>
+ <div class="card"><div class="row sp"><div><b>Daily check-in</b><div class="mu">Claim a bonus every day</div></div><button class="btn s gd" onclick="daily()">Claim</button></div></div>
+ <div class="card"><div class="row"><div class="ib"><svg class="ico"><use href="#i-gift"/></svg></div><div style="flex:1"><b>Have a gift code?</b><div class="mu">Redeem it for instant USDT</div></div></div>
+  <div class="row" style="margin-top:6px"><input id="gc" placeholder="Enter code"><button class="btn s gd" onclick="redeem()">Redeem</button></div></div>
+ <div class="card" onclick="openSheet('proof')" style="cursor:pointer"><div class="row"><div class="ib"><svg class="ico"><use href="#i-shield"/></svg></div><div style="flex:1"><b>Payout proofs</b><div class="mu">See real withdrawals from our community</div></div><svg class="ico" style="color:var(--mu)"><use href="#i-ar"/></svg></div></div>
+ <div class="card"><h3>Our channels</h3>
+  <a class="li" href="https://t.me/TGKYROUPDATESS" target="_blank"><span class="row"><svg class="ico" style="color:var(--t)"><use href="#i-tg"/></svg>Official updates</span><svg class="ico" style="color:var(--mu)"><use href="#i-ar"/></svg></a>
+  <a class="li" href="https://t.me/TGCRYPTOUPDATEZZ" target="_blank"><span class="row"><svg class="ico" style="color:var(--t)"><use href="#i-users"/></svg>Community chat</span><svg class="ico" style="color:var(--mu)"><use href="#i-ar"/></svg></a>
+  <a class="li" href="https://t.me/TGCRYPTOUPDATEZ" target="_blank"><span class="row"><svg class="ico" style="color:var(--g)"><use href="#i-shield"/></svg>Payout channel</span><svg class="ico" style="color:var(--mu)"><use href="#i-ar"/></svg></a></div>
+ <div class="card"><div class="row sp"><h3 style="margin:0">Recent activity</h3></div><div id="act"></div></div>
+</section>
+<section class="pg" id="p-tasks">
+ <div class="hero"><svg class="bg"><use href="#logo"/></svg><h1>Tasks</h1><p>Complete simple tasks and get paid in USDT the moment they are verified.</p><div class="mu" style="margin-top:10px;color:#dbe5ff" id="tcount"></div>
+ <div class="chips" id="tf"></div></div>
+ <div id="tasks"></div>
+</section>
+<section class="pg" id="p-friends">
+ <div class="hero"><svg class="bg"><use href="#logo"/></svg><h1>Invite friends</h1><p>Bring your friends to Vortex and earn a bonus for each one who joins.</p></div>
+ <div class="card"><b>Your invite link</b><div class="row"><input id="lnk" readonly><button class="btn s o" onclick="copyLink()"><svg class="ico"><use href="#i-copy"/></svg>Copy</button></div>
+  <button class="btn" onclick="share()"><svg class="ico"><use href="#i-share"/></svg>Share with friends</button></div>
+ <div class="grid"><div class="st"><span class="mu">Friend joins</span><b class="num" style="color:var(--ok)" id="r1"></b><span class="tag">Instant</span></div><div class="st"><span class="mu">Completes 3 tasks</span><b class="num" style="color:var(--ok)" id="r2"></b><span class="tag">Auto-paid</span></div></div>
+ <div class="grid g3" style="margin-top:10px"><div class="st"><b class="num" id="f-i">0</b><span class="mu">Invited</span></div><div class="st"><b class="num" id="f-e">$0</b><span class="mu">Earned</span></div><div class="st"><b class="num" id="f-p">0</b><span class="mu">Pending</span></div></div>
+ <div class="card" style="margin-top:12px" onclick="openSheet('lb')"><div class="row"><div class="ib" style="color:var(--g)"><svg class="ico"><use href="#i-cup"/></svg></div><div style="flex:1"><b>Leaderboard</b><div class="mu">Top referrers</div></div><svg class="ico" style="color:var(--mu)"><use href="#i-ar"/></svg></div></div>
+</section>
+<section class="pg" id="p-wallet">
+ <div class="hero"><svg class="bg"><use href="#logo"/></svg><h1>Wallet</h1><p>Your earnings in one place. Withdraw USDT straight to your own address.</p><div class="mu" style="margin-top:10px;color:#dbe5ff">TRC20 · TON · BEP20</div></div>
+ <div class="card"><div class="mu">Main wallet (tasks + referrals)</div><div class="num big" id="wbal" style="margin:6px 0 12px;color:var(--t)">$0.00</div><button class="btn" onclick="openSheet('wd')">Withdraw<svg class="ico"><use href="#i-ar"/></svg></button></div>
+ <div class="card"><div class="row sp"><h3 style="margin:0">Withdrawal wallets &amp; PIN</h3><span class="tag" id="pt" style="background:#3a2d0a;color:var(--g)"></span></div>
+  <div class="mu" style="margin:6px 0">Enter your own payout address and set a mandatory 4-digit PIN.</div>
+  <select id="net" onchange="saveW()"><option>TRC20</option><option>TON</option><option>BEP20</option></select>
+  <input id="addr" placeholder="Wallet address">
+  <button class="btn o" onclick="saveW()">Save my address</button>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4-digit PIN" style="margin-top:14px">
+  <button class="btn gd" onclick="setPin()"><svg class="ico"><use href="#i-lock"/></svg>Set PIN</button></div>
+ <div class="card"><h3>Withdrawal history</h3><div class="mu" id="lim"></div><div class="chips" id="hf"></div><div id="hist" class="mu" style="margin-top:10px"></div></div>
+</section>
+</div>
+<nav><div>
+<button data-p="home" class="on" onclick="go('home')"><svg class="ico"><use href="#i-home"/></svg>Home</button>
+<button data-p="tasks" onclick="go('tasks')"><svg class="ico"><use href="#i-task"/></svg>Tasks</button>
+<button data-p="friends" onclick="go('friends')"><svg class="ico"><use href="#i-users"/></svg>Friends</button>
+<button data-p="wallet" onclick="go('wallet')"><svg class="ico"><use href="#i-wal"/></svg>Wallet</button>
+</div></nav>
+<div class="sh" id="sh" onclick="if(event.target===this)closeSheet()"><div id="shc"></div></div>
+<script src="app.js"></script></body></html>
