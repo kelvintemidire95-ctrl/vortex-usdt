@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortex Admin</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#fcfaf6;color:#1a1812;margin:0;padding:14px;max-width:760px;margin:auto}
+.card{background:#fff;border:1px solid #eadfc4;border-radius:16px;padding:16px;margin-bottom:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #eadfc4;border-radius:10px;background:#faf6ea;margin:5px 0;font-size:14px}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:#1a1812;color:#fff;cursor:pointer;margin-top:6px}
+button.g{background:#c9961e;color:#1a1812}button.r{background:#b3261e}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:12px;color:#7a7466}
+.t{border-top:1px solid #eadfc4;padding:10px 0}.m{color:#7a7466;font-size:13px}img{max-width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<h2>💎 Vortex USDT Admin</h2>
+<div class="card" id="login"><input id="key" type="password" placeholder="Admin key"><button onclick="load()">Login</button></div>
+<div id="app" style="display:none">
+<div class="card"><b id="stats"></b></div>
+
+<div class="card"><h3>Rewards &amp; Limits</h3><div class="g2" id="sf"></div><button class="g" onclick="saveS()">Save Settings</button></div>
+
+<div class="card"><h3>Add / Edit Task</h3>
+<input id="tid" placeholder="Task ID (leave empty for new)">
+<input id="tt" placeholder="Title"><input id="td" placeholder="Description">
+<select id="ty"><option value="telegram">Telegram (auto verify)</option><option value="whatsapp">WhatsApp</option><option value="website">Website</option></select>
+<input id="tu" placeholder="Link (https://t.me/...)"><input id="tc" placeholder="Channel for auto verify (@channel) - bot must be admin">
+<input id="tr" type="number" step="0.01" placeholder="Reward USDT (e.g. 0.20)">
+<label><input type="checkbox" id="tp" style="width:auto"> Pinned</label>
+<label><input type="checkbox" id="tf" style="width:auto"> Needs screenshot proof (website tasks)</label><br>
+<button class="g" onclick="saveT()">Save Task</button></div>
+
+<div class="card"><h3>Tasks</h3><div id="tl"></div></div>
+<div class="card"><h3>Pending Proofs</h3><div id="pl"></div></div>
+</div>
+
+<script>
+let K = "", D;
+const H = () => ({ "Content-Type": "application/json", "x-admin-key": K });
+const post = (u, b) => fetch(u, { method: "POST", headers: H(), body: JSON.stringify(b) }).then(r => r.json());
+const E = (id) => document.getElementById(id);
+const names = { adReward: "Ad reward", dailyAdLimit: "Daily ad limit", streakReward: "Streak reward", referralReward: "Referral reward", referralAdsRequired: "Friend ads needed", minWithdraw: "Min withdraw", maxWithdraw: "Max withdraw", withdrawFee: "Withdraw fee", withdrawNeedsReferrals: "Referrals to withdraw", withdrawNeedsDailyAds: "Daily ads to withdraw" };
+
+async function load() {
+  K = E("key").value || K;
+  const r = await fetch("/api/admin/overview", { headers: H() });
+  if (!r.ok) return alert("Wrong key");
+  D = await r.json();
+  E("login").style.display = "none"; E("app").style.display = "block";
+  E("stats").textContent = `Users: ${D.users} · Total paid: ${D.paid.toFixed(2)} USDT`;
+  E("sf").innerHTML = Object.keys(names).map(k => `<div><label>${names[k]}</label><input id="s_${k}" type="number" step="0.01" value="${D.settings[k]}"></div>`).join("");
+  E("tl").innerHTML = D.tasks.map(t => `<div class="t"><b>${t.title}</b> · +${t.reward} USDT ${t.pinned ? "📌" : ""}<div class="m">${t.type} · ID ${t.tid}</div>
+  <button onclick='edit(${JSON.stringify(t.tid)})'>Edit</button> <button class="r" onclick='del(${JSON.stringify(t.tid)})'>Delete</button></div>`).join("") || "<div class='m'>No tasks yet</div>";
+  E("pl").innerHTML = D.proofs.map(p => `<div class="t"><b>${p.title}</b> · @${p.username || p.uid} · +${p.reward}<br><img src="${p.image}">
+  <br><button class="g" onclick="pr('${p._id}',true)">Approve</button> <button class="r" onclick="pr('${p._id}',false)">Reject</button></div>`).join("") || "<div class='m'>No pending proofs</div>";
+}
+async function saveS() {
+  const b = {}; Object.keys(names).forEach(k => b[k] = E("s_" + k).value);
+  await post("/api/admin/settings", b); alert("Saved"); load();
+}
+async function saveT() {
+  const d = await post("/api/admin/task", { tid: E("tid").value, title: E("tt").value, desc: E("td").value, type: E("ty").value, url: E("tu").value, chat: E("tc").value, reward: E("tr").value, pinned: E("tp").checked, proof: E("tf").checked });
+  if (d.error) return alert(d.error);
+  ["tid", "tt", "td", "tu", "tc", "tr"].forEach(i => E(i).value = ""); load();
+}
+function edit(id) {
+  const t = D.tasks.find(x => x.tid === id);
+  E("tid").value = t.tid; E("tt").value = t.title; E("td").value = t.desc; E("ty").value = t.type; E("tu").value = t.url;
+  E("tc").value = t.chat; E("tr").value = t.reward; E("tp").checked = t.pinned; E("tf").checked = t.proof; scrollTo(0, 0);
+}
+async function del(id) { if (confirm("Delete task?")) { await post("/api/admin/task/delete", { tid: id }); load(); } }
+async function pr(id, approve) { await post("/api/admin/proof", { id, approve }); load(); }
+</script>
+</body>
+</html>
