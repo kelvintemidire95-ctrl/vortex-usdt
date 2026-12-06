@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vortex USDT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+:root{--bg:#fcfaf6;--card:#fff;--line:#eadfc4;--gold:#c9961e;--ink:#1a1812;--mut:#7a7466;--ok:#12803a;--soft:#faf6ea}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom));font-size:15px}
+#load{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#load h1{font-size:28px}
+#bar{width:80%;height:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#efe8d6}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(#ecc65a,#b8860b);transition:width .25s}
+header{padding:14px 16px;font-weight:800;font-size:20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+.page{display:none;padding:14px}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.big{font-size:38px;font-weight:800}.u{color:var(--gold);font-size:16px;font-weight:700}
+.mut{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.4}
+h3{font-size:17px}
+.btn{border:0;border-radius:14px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:10px;color:var(--ink)}
+.btn:disabled{opacity:.5}
+.dk{background:var(--ink);color:#fff}.gd{background:linear-gradient(#e0b13f,#c9961e)}.ol{background:var(--soft);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:15px;margin-top:8px;color:var(--ink)}
+.adc{width:210px;height:210px;border-radius:50%;margin:10px auto;border:0;background:linear-gradient(#ecc65a,#b8860b);font-weight:800;font-size:18px;display:block;box-shadow:0 8px 24px #c9961e55;color:var(--ink)}
+.adc:disabled{opacity:.6}
+.rw{color:var(--ok);font-weight:800;flex:0!important;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav a{flex:1;text-align:center;font-size:12px;color:var(--mut);padding:4px 0}nav a.on{color:var(--ink);font-weight:800}
+nav a b{display:block;font-size:20px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:100;display:none;max-width:90%;text-align:center;font-size:14px}
+.st{font-size:12px;padding:3px 8px;border-radius:8px;background:#efe8d6}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{padding:8px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);white-space:nowrap;font-size:13px}
+.chip.on{background:var(--ink);color:#fff}
+.pb{height:8px;background:#efe8d6;border-radius:6px;margin-top:10px}.pb div{height:8px;background:var(--gold);border-radius:6px}
+</style>
+</head>
+<body>
+<div id="load"><h1>💎 Vortex USDT</h1><div class="mut" id="lmsg">Synchronizing Telegram session</div><div id="bar"><i></i></div><button class="btn dk" id="retry" style="display:none;width:auto;padding:12px 28px" data-act="reload">Retry</button></div>
+<div id="toast"></div>
+<header><span>💎 Vortex USDT</span><span class="u" id="hbal"></span></header>
+
+<div class="page on" id="p-home"></div>
+<div class="page" id="p-watch"></div>
+<div class="page" id="p-tasks"></div>
+<div class="page" id="p-earn"></div>
+<div class="page" id="p-me"></div>
+
+<nav>
+<a data-act="go" data-p="home" class="on"><b>🏠</b>Home</a>
+<a data-act="go" data-p="watch"><b>▶️</b>Watch</a>
+<a data-act="go" data-p="tasks"><b>🪙</b>Tasks</a>
+<a data-act="go" data-p="earn"><b>💸</b>Earning</a>
+<a data-act="go" data-p="me"><b>👤</b>Profile</a>
+</nav>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+let U, CFG, S, TASKS = [], WD = [], AD = null, busy = false, filter = "all", page = "home";
+const F = {}; // remembers typed form values between re-renders
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f2 = (n) => Number(n || 0).toFixed(2);
+const val = (id, d) => (F[id] !== undefined ? F[id] : (d || ""));
+
+async function api(url, body) {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-init-data": tg ? tg.initData : "" }, body: JSON.stringify(body || {}) });
+    return await r.json();
+  } catch (e) { return { error: "Network error, try again" }; }
+}
+let tt;
+function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 2800); }
+
+/* ---------- loading ---------- */
+let pct = 0; const bi = document.querySelector("#bar i");
+const lt = setInterval(() => { pct = Math.min(pct + 6, 92); bi.style.width = pct + "%"; }, 120);
+function fail(msg) { clearInterval(lt); $("lmsg").textContent = msg; $("bar").style.display = "none"; $("retry").style.display = "inline-block"; }
+
+async function init() {
+  if (!tg || !tg.initData) return fail("Please open this app from inside Telegram.");
+  try { CFG = await fetch("/api/config").then((r) => r.json()); } catch (e) { return fail("Server not reachable. Tap retry."); }
+  if (CFG.blockId && window.Adsgram) { try { AD = window.Adsgram.init({ blockId: String(CFG.blockId) }); } catch (e) { AD = null; } }
+  if (!(await refresh())) return fail("Could not load your account. Tap retry.");
+  clearInterval(lt); bi.style.width = "100%"; setTimeout(() => $("load").style.display = "none", 250);
+}
+async function refresh() {
+  const d = await api("/api/me");
+  if (d.error || !d.user) return false;
+  U = d.user; TASKS = d.tasks || []; WD = d.withdrawals || []; S = d.settings; render(); return true;
+}
+
+/* ---------- actions ---------- */
+async function watchAd(after) {
+  if (busy) return; if (!AD) return toast("Ads are not ready yet, try again soon");
+  busy = true;
+  try {
+    const r = await AD.show();
+    if (r && r.done) {
+      const d = await api("/api/ad/complete");
+      if (d.error) toast(d.error); else { U = d.user; toast("+" + S.adReward + " USDT earned"); render(); if (after) await after(); }
+    } else toast("Watch the full ad to earn");
+  } catch (e) { toast("No ad available right now"); }
+  busy = false;
+}
+async function claimStreak() {
+  if (U.adsToday < 1) return watchAd(claimStreak);
+  const d = await api("/api/streak");
+  if (d.error) return toast(d.error);
+  U = d.user; toast("Streak claimed +" + S.streakReward + " USDT"); render();
+}
+async function verifyTask(tid) {
+  const d = await api("/api/task/verify", { tid });
+  if (d.error) return toast(d.error);
+  U = d.user; toast("Task completed!"); render();
+}
+function uploadProof(tid) {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+  i.onchange = () => {
+    const file = i.files[0]; if (!file) return;
+    const img = new Image(), fr = new FileReader();
+    fr.onload = () => { img.onload = async () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = img.width * k; cv.height = img.height * k; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      const d = await api("/api/task/proof", { tid, image: cv.toDataURL("image/jpeg", 0.7) });
+      toast(d.error || d.message);
+    }; img.src = fr.result; };
+    fr.readAsDataURL(file);
+  };
+  i.click();
+}
+async function saveWallet() {
+  const d = await api("/api/wallet", { TRC20: val("w1").trim(), TON: val("w2").trim(), BEP20: val("w3").trim() });
+  toast(d.error || "Addresses saved"); if (!d.error) { delete F.w1; delete F.w2; delete F.w3; await refresh(); }
+}
+async function setPin() {
+  const d = await api("/api/pin", { pin: val("pin") });
+  toast(d.error || "PIN set"); if (!d.error) { delete F.pin; await refresh(); }
+}
+async function withdraw() {
+  if (busy) return; busy = true;
+  const d = await api("/api/withdraw", { amount: val("wa"), network: val("wn", S.networks[0]), pin: val("wp") });
+  busy = false; toast(d.error || d.message);
+  if (!d.error) { delete F.wa; delete F.wp; }
+  await refresh();
+}
+function linkOut(url) { if (!url) return; /t\.me|telegram\.me/.test(url) ? tg.openTelegramLink(url) : tg.openLink(url); }
+const refLink = () => `https://t.me/${CFG.bot}?start=ref_${U.id}`;
+function copyLink() {
+  const t = refLink();
+  const done = () => toast("Link copied");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback); else fallback();
+  function fallback() { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); done(); }
+}
+function shareLink() { tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(refLink()) + "&text=" + encodeURIComponent("Earn USDT on Vortex USDT 💎")); }
+function go(p) {
+  page = p;
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.p === p));
+  document.querySelectorAll(".page").forEach((x) => x.classList.toggle("on", x.id === "p-" + p));
+  window.scrollTo(0, 0);
+  if (p === "home" || p === "earn" || p === "tasks") refresh();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, d = b.dataset;
+  const m = { go: () => go(d.p), reload: () => location.reload(), watch: () => watchAd(), streak: claimStreak,
+    verify: () => verifyTask(d.tid), proof: () => uploadProof(d.tid), open: () => linkOut(d.url),
+    wallet: saveWallet, pin: setPin, withdraw, copy: copyLink, share: shareLink,
+    filter: () => { filter = d.f; render(); }, official: () => linkOut("https://t.me/" + CFG.official.slice(1)), payouts: () => linkOut("https://t.me/" + CFG.payout.slice(1)) };
+  if (m[a]) m[a]();
+});
+document.addEventListener("input", (e) => { if (e.target.id) F[e.target.id] = e.target.value; });
+
+/* ---------- render ---------- */
+function render() {
+  const act = document.activeElement && document.activeElement.id;
+  $("hbal").textContent = f2(U.balance) + " USDT";
+
+  $("p-home").innerHTML = `
+  <div class="card"><div class="mut">Vortex · USDT Vault</div><div class="big">${f2(U.balance)} <span class="u">USDT</span></div>
+  <div class="mut">Lifetime ${f2(U.lifetime)} USDT</div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+  <div class="mut">${U.hasPin ? "✅ PIN set" : "🔒 Set PIN to withdraw (Profile)"}</div>
+  <div class="mut">Referrals: ${U.refs}/${S.withdrawNeedsReferrals}</div>
+  <div class="mut">Daily Ads: ${U.adsToday}/${S.withdrawNeedsDailyAds}</div>
+  <div class="row"><button class="btn dk" data-act="go" data-p="earn">Withdraw USDT</button><button class="btn gd" data-act="go" data-p="watch">Watch Ads</button></div></div>
+  <div class="card"><h3>Invite Friends, Earn ${S.referralReward} USDT Each</h3>
+  <div class="mut">Bonus unlocks after your friend watches ${S.referralAdsRequired} ads.</div>
+  <div class="mut">${U.refs} credited · ${U.invited} invited</div>
+  <button class="btn ol" data-act="copy">Copy Link</button><button class="btn dk" data-act="share">Share on Telegram</button></div>
+  <div class="card"><h3>Withdrawal Status</h3>${WD.length ? WD.slice(0, 3).map((w) => `<div class="mut">${f2(w.net)} USDT · ${esc(w.network)} · <span class="st">${esc(w.status)}</span></div>`).join("") : '<div class="mut">No withdrawals requested yet.</div>'}</div>
+  <div class="card"><div class="row"><button class="btn ol" data-act="official" style="margin-top:0">📢 Official</button><button class="btn ol" data-act="payouts" style="margin-top:0">💸 Payouts</button></div></div>`;
+
+  $("p-watch").innerHTML = `
+  <div class="card"><h3>Watch Rewarded Ads</h3><div class="mut">Tap the gold circle and earn <b>+${S.adReward} USDT</b> per completed view.</div>
+  <div class="row" style="margin-top:12px"><div><div class="mut">Daily Limit</div><b style="font-size:22px">${U.adsToday}/${S.dailyAdLimit}</b></div><div><div class="mut">Total Ads</div><b style="font-size:22px">${U.ads}</b></div></div>
+  ${pbar(U.adsToday, S.dailyAdLimit)}</div>
+  <div class="card"><button class="adc" data-act="watch" ${U.adsToday >= S.dailyAdLimit ? "disabled" : ""}>${U.adsToday >= S.dailyAdLimit ? "Limit reached<br><span style='font-size:13px'>Come back tomorrow</span>" : "▶ Watch Ad<br><span style='font-size:14px'>+" + S.adReward + " USDT</span>"}</button>
+  <div class="mut" style="text-align:center">Only completed ads are credited.</div></div>`;
+
+  const types = ["all", "telegram", "whatsapp", "website"];
+  const list = TASKS.filter((t) => filter === "all" || t.type === filter);
+  const done = TASKS.filter((t) => U.done.includes(t.tid)).length;
+  $("p-tasks").innerHTML = `<div class="card"><h3>Tasks</h3><div class="mut">${TASKS.length} available · ${done} completed</div></div>
+  <div class="chips">${types.map((x) => `<div class="chip ${filter === x ? "on" : ""}" data-act="filter" data-f="${x}">${x[0].toUpperCase() + x.slice(1)} ${x === "all" ? TASKS.length : TASKS.filter((t) => t.type === x).length}</div>`).join("")}</div>` +
+  (list.length ? list.map((t) => {
+    const dn = U.done.includes(t.tid);
+    return `<div class="card"><div class="row"><div><div class="mut" style="margin:0">${t.pinned ? "📌 Pinned · " : ""}${esc(t.type)}${t.proof ? " · Screenshot" : ""}</div><h3>${esc(t.title)}</h3><div class="mut">${esc(t.desc)}</div></div><div class="rw">+${f2(t.reward)} USDT</div></div>
+    ${dn ? '<div class="mut" style="color:var(--ok);font-weight:700">✅ Completed</div>' :
+    `<div class="row"><button class="btn ol" data-act="open" data-url="${esc(t.url)}">Open</button>${t.proof ? `<button class="btn gd" data-act="proof" data-tid="${esc(t.tid)}">Upload Proof</button>` : `<button class="btn gd" data-act="verify" data-tid="${esc(t.tid)}">Verify &amp; Claim</button>`}</div>`}</div>`;
+  }).join("") : '<div class="card mut">No tasks here yet.</div>');
+
+  const nets = S.networks;
+  $("p-earn").innerHTML = `
+  <div class="card"><h3>Daily Streak Check-in</h3><div class="mut">Day ${U.streak} Streak · +${S.streakReward} USDT</div>
+  <button class="btn dk" data-act="streak" ${U.streakDone ? "disabled" : ""}>${U.streakDone ? "Claimed today ✅" : "Watch Ad &amp; Claim"}</button></div>
+  <div class="card"><h3>Withdraw</h3><div class="mut">Min ${S.minWithdraw} · Max ${S.maxWithdraw} USDT · Fee ${S.withdrawFee} USDT</div>
+  <div class="mut">Needs ${S.withdrawNeedsReferrals} referrals (you: ${U.refs}) and ${S.withdrawNeedsDailyAds} ads today (you: ${U.adsToday})</div>
+  <select id="wn">${nets.map((n) => `<option ${val("wn", nets[0]) === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+  <input id="wa" type="number" inputmode="decimal" placeholder="Amount (USDT)" value="${esc(val("wa"))}">
+  <input id="wp" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" value="${esc(val("wp"))}">
+  <button class="btn dk" data-act="withdraw">Withdraw Now</button></div>
+  <div class="card"><h3>History</h3>${WD.length ? WD.map((w) => `<div class="mut">${f2(w.net)} USDT · ${esc(w.network)} · <span class="st">${esc(w.status)}</span></div>`).join("") : '<div class="mut">No withdrawals yet.</div>'}</div>`;
+
+  const w = U.wallets || {};
+  $("p-me").innerHTML = `
+  <div class="card"><div class="row"><div style="flex:0"><img src="${esc(U.photo)}" onerror="this.style.display='none'" width="60" height="60" style="border-radius:14px"></div>
+  <div><h3>${esc(U.name)}</h3><div class="mut">@${esc(U.username || "-")} · ID ${U.id}</div><div class="mut">Ads: ${U.ads} · Withdrawn ${f2(U.withdrawn)} USDT</div></div></div></div>
+  <div class="card"><h3>Your Withdrawal Wallets</h3>
+  <input id="w1" placeholder="TRC20 address (T...)" value="${esc(val("w1", w.TRC20))}">
+  <input id="w2" placeholder="TON address (UQ...)" value="${esc(val("w2", w.TON))}">
+  <input id="w3" placeholder="BEP20 address (0x...)" value="${esc(val("w3", w.BEP20))}">
+  <button class="btn dk" data-act="wallet">Save My Addresses</button>
+  ${U.hasPin ? '<div class="mut" style="margin-top:12px">🔒 PIN is set</div>' : `<input id="pin" type="password" maxlength="4" inputmode="numeric" placeholder="Create 4-digit PIN" value="${esc(val("pin"))}"><button class="btn gd" data-act="pin">Set PIN</button>`}</div>`;
+
+  if (act && $(act)) { const el = $(act); el.focus(); try { const l = el.value.length; el.setSelectionRange(l, l); } catch (e) {} }
+}
+function pbar(a, b) { return `<div class="pb"><div style="width:${Math.min(100, (a / b) * 100)}%"></div></div>`; }
+init();
+</script>
+</body>
+</html>
